@@ -37,6 +37,8 @@ int main(int argc, char **argv) {
     std::array<QLineEdit *, 6> inputs{};
     auto result = new QLabel;
     result->setWordWrap(true);
+    result->setFixedWidth(window.width() - 56);
+    result->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     result->setTextFormat(Qt::PlainText);
     for (int i = 0; i < 6; ++i) {
         if (i == 2) form->addRow("Пол", gender);
@@ -50,6 +52,7 @@ int main(int argc, char **argv) {
         });
     }
     QObject::connect(male, &QRadioButton::toggled, result, &QLabel::clear);
+    QObject::connect(female, &QRadioButton::toggled, result, &QLabel::clear);
     auto submit = new QPushButton("Зарегистрироваться");
     form->addRow(submit);
     form->addRow(result);
@@ -68,7 +71,9 @@ int main(int argc, char **argv) {
         result->setText(errors.isEmpty()
             ? confirmation(values, male->isChecked() ? "мужской" : "женский")
             : errors.join('\n'));
-        window.adjustSize();
+        result->setFixedHeight(result->heightForWidth(result->width()) + 12);
+        form->activate();
+        window.resize(window.width(), form->sizeHint().height());
     });
     window.show();
     if (app.arguments().contains("--demo")) {
