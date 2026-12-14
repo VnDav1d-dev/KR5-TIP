@@ -1,0 +1,62 @@
+name: Quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: tip_tasks_test
+          POSTGRES_USER: tip_app
+          POSTGRES_PASSWORD: ci_only
+        options: --health-cmd "pg_isready -U tip_app -d tip_tasks_test" --health-interval 3s --health-timeout 3s --health-retries 10
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql://tip_app:ci_only@127.0.0.1:5432/tip_tasks_test
+      POSTGRES_PASSWORD: ephemeral_ci_db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test API and PostgreSQL
+        working-directory: practice-13
+        run: |
+          npm ci
+          npm run quality
+          node tools/prepare-database.mjs
+          node examples/transaction.js
+          npm run test:db
+      - name: Check release
+        working-directory: practice-14
+        run: |
+          npm ci
+          npm run quality
+          npm run test:db
+          npm run release:files
+      - name: Build and start both services
+        working-directory: practice-14
+        run: |
+          docker compose up --build --wait --wait-timeout 150
+          docker ps
+          npm run smoke
+          curl -fsi http://localhost:5505/api/health
+          docker compose logs api
+      - name: Capture terminal checks
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xterm xvfb xauth imagemagick fonts-dejavu-core
+          xvfb-run -a -s "-screen 0 1800x1200x24" bash .github/screens.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terminal
+          path: proof/*.png
+          if-no-files-found: error
+      - if: always()
+        working-directory: practice-14
+        run: docker compose down -v

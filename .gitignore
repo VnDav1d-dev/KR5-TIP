@@ -1,0 +1,5 @@
+.DS_Store
+proof/
+.env
+node_modules/
+build/

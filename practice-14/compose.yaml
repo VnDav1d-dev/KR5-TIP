@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tip_tasks
+      POSTGRES_USER: tip_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'tip_app', '-d', 'tip_tasks']
+      interval: 3s
+      timeout: 3s
+      retries: 10
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      API_HOST: 0.0.0.0
+      DATABASE_URL: postgresql://tip_app:${POSTGRES_PASSWORD}@db/tip_tasks
+    ports:
+      - '127.0.0.1:5505:5505'
+    restart: unless-stopped
+volumes:
+  pgdata:
