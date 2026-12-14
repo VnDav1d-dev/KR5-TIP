@@ -36,3 +36,7 @@ docker compose down
 Сохраните пароль в локальном .env для повторного запуска с тем же томом. [Compose](practice-14/compose.yaml) ждёт готовности PostgreSQL. [Dockerfile](practice-14/Dockerfile) запускает процесс от пользователя node. В [ответе](practice-14/src/health.js) показаны uptimeSec и память RSS в байтах. Сравните X-Request-Id и requestId в [журнале](practice-14/src/logger.js). Команда down сохраняет том.
 
 [GitHub Actions](.github/workflows/quality.yml) проверяет код, запускает тестовую БД и отдельную пару контейнеров приложения. Снимки терминала доступны в артефакте terminal.
+
+## Отдельная практика №5 по Qt
+
+[Форма регистрации на C++ и Qt 6](qt-05) проверяет шесть полей регулярными выражениями. Сборка и тесты вынесены в отдельный workflow Qt.
